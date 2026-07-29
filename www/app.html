@@ -576,12 +576,27 @@
   };
 
   /* ---------------- Tale & effekter ---------------- */
-  function speak(text){
+  function slugify(word){
+    let text = word.toLowerCase()
+      .replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa');
+    text = text.normalize('NFKD').replace(new RegExp('[\\u0300-\\u036f]', 'g'), '');
+    return text.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+  function speakFallback(text){
     if(!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'da-DK'; u.rate = 0.85; u.pitch = 1.1;
     window.speechSynthesis.speak(u);
+  }
+  let currentVoiceClip = null;
+  function speak(text){
+    const src = `assets/voice/${slugify(text)}.mp3`;
+    if(currentVoiceClip){ currentVoiceClip.pause(); }
+    const audio = new Audio(src);
+    currentVoiceClip = audio;
+    audio.addEventListener('error', () => speakFallback(text), {once:true});
+    audio.play().catch(() => speakFallback(text));
   }
   function showBubble(text){
     bubble.textContent = text;
