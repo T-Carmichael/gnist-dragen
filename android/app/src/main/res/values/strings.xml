@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gnist Dragen</string>
+    <string name="title_activity_main">Gnist Dragen</string>
+    <string name="package_name">dk.tcarmichael.gnistdragen</string>
+    <string name="custom_url_scheme">dk.tcarmichael.gnistdragen</string>
+</resources>

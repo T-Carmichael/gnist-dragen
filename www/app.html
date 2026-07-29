@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gnist Dragen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pupil:#33204A;
+    --horn-1:#FFB56B;
+    --horn-2:#FF7DAE;
+    --star:#FFE59A;
+    --ink:#3B2148;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(1px 1px at 10% 15%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 80% 10%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 60% 6%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 30% 22%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 90% 30%, #fff 100%, transparent),
+      linear-gradient(180deg, #2B2148 0%, #6A4A8C 40%, #D98CB0 72%, #FFD9A0 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:22px 16px 50px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  .hill{
+    position:absolute; bottom:0; left:0; right:0; height:100px;
+    background:#241934;
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+    transform:scaleX(1.4);
+    z-index:0;
+  }
+  .title{
+    font-family:'Baloo 2', cursive;
+    font-size:clamp(1.5rem, 6vw, 2.2rem);
+    color:#FFF6E8;
+    margin:2px 0 0;
+    text-shadow:0 3px 0 rgba(0,0,0,0.15);
+    z-index:2;
+  }
+
+  /* --- Modul-navigation --- */
+  .module-nav{
+    display:flex; align-items:center; gap:10px;
+    margin:8px 0 4px;
+    z-index:2;
+  }
+  .nav-arrow{
+    border:none; background:rgba(255,255,255,0.2); color:#FFF6E8;
+    width:34px; height:34px; border-radius:50%; font-size:1.1rem;
+    cursor:pointer; transition:background .15s ease, opacity .15s ease;
+  }
+  .nav-arrow:hover{ background:rgba(255,255,255,0.34); }
+  .nav-arrow:disabled{ opacity:.3; cursor:default; }
+  .module-label{
+    font-family:'Baloo 2', cursive;
+    color:#FFF6E8;
+    font-size:0.95rem;
+    text-align:center;
+    min-width:150px;
+  }
+  .subtitle{
+    color:#FFE3C9;
+    font-weight:700;
+    margin:2px 0 14px;
+    text-align:center;
+    max-width:340px;
+    z-index:2;
+    min-height:1.4em;
+  }
+
+  .mode-switch{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    z-index:3;
+    margin-bottom:26px;
+    width:100%;
+    max-width:400px;
+  }
+  .mode-btn{
+    font-family:'Baloo 2', cursive;
+    font-size:0.85rem;
+    line-height:1.15;
+    padding:9px 6px;
+    border:none;
+    border-radius:16px;
+    background:rgba(255,255,255,0.18);
+    color:#FFF6E8;
+    cursor:pointer;
+    transition:transform .15s ease, background .2s ease;
+  }
+  .mode-btn:hover{ transform:translateY(-2px); }
+  .mode-btn.active{ background:#FFF6E8; color:var(--ink); }
+
+  .creature-wrap{
+    position:relative;
+    width:300px;
+    height:300px;
+    z-index:2;
+    margin:16px 0 6px;
+  }
+  .creature{
+    position:absolute;
+    bottom:0; left:50%;
+    transform:translateX(-50%);
+    width:280px; height:280px;
+    transition:transform .18s ease;
+  }
+  .creature.squish{ transform:translateX(-50%) scaleX(1.08) scaleY(0.92); }
+
+  .wing{
+    position:absolute; top:80px; width:64px; height:86px;
+    background:linear-gradient(160deg, var(--body-1,#8FE3C8), var(--body-2,#4FBE9F));
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity:.9;
+  }
+  .wing-left{ left:-26px; transform-origin:right center; animation:flapL 3.2s ease-in-out infinite; }
+  .wing-right{ right:-26px; transform-origin:left center; transform:scaleX(-1); animation:flapR 3.2s ease-in-out infinite; }
+  @keyframes flapL{ 0%,100%{transform:rotate(-14deg);} 50%{transform:rotate(-26deg);} }
+  @keyframes flapR{ 0%,100%{transform:rotate(14deg) scaleX(-1);} 50%{transform:rotate(26deg) scaleX(-1);} }
+
+  .tail{
+    position:absolute; bottom:14px; right:-22px; width:56px; height:26px;
+    background:linear-gradient(160deg, var(--body-1,#8FE3C8), var(--body-2,#4FBE9F));
+    border-radius:50% 50% 50% 10% / 60% 60% 40% 40%;
+    transform:rotate(18deg);
+  }
+
+  .horn{
+    position:absolute; top:-12px; left:50%;
+    transform:translateX(-50%) rotate(-8deg);
+    width:13px; height:60px;
+    border-radius:50% / 60% 60% 40% 40%;
+    background:linear-gradient(180deg, var(--horn-2), var(--horn-1));
+    transform-origin:bottom center;
+  }
+  .star-tip{
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:15px; height:15px; background:var(--star); border-radius:50%;
+    box-shadow:0 0 10px 4px rgba(255,229,154,0.85);
+    animation:twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.7; transform:translateX(-50%) scale(1);} 50%{opacity:1; transform:translateX(-50%) scale(1.3);} }
+
+  .ear{
+    position:absolute; top:30px; width:40px; height:70px;
+    background:linear-gradient(160deg, var(--horn-1), var(--horn-2));
+    border-radius:50% / 65% 65% 35% 35%;
+    transform-origin:bottom center;
+  }
+  .ear-left{ left:30px; transform:rotate(-16deg); }
+  .ear-right{ right:30px; transform:rotate(16deg) scaleX(-1); }
+
+  .body{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:250px; height:220px;
+    border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+    background:linear-gradient(160deg, var(--body-1,#8FE3C8), var(--body-2,#4FBE9F));
+    box-shadow:0 20px 28px rgba(30,15,45,0.35), inset 0 -14px 24px rgba(0,0,0,0.08);
+  }
+  .belly{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:140px; height:100px; background:#FFF3DD; border-radius:50%; opacity:.9;
+    transition: background .2s ease;
+  }
+  .belly.pattern-striber{ background-image:repeating-linear-gradient(45deg, #FF8A65 0 8px, #FFF3DD 8px 16px); }
+  .belly.pattern-prikker{ background-color:#FFF3DD; background-image:radial-gradient(#FF8A65 22%, transparent 23%); background-size:14px 14px; }
+  .belly.pattern-pletter{ background-color:#FFF3DD; background-image:radial-gradient(#FF8A65 34%, transparent 35%); background-size:26px 26px; }
+  .belly.pattern-tern{
+    background-color:#FFF3DD;
+    background-image:linear-gradient(45deg, #FF8A65 25%, transparent 25%, transparent 75%, #FF8A65 75%),
+                      linear-gradient(45deg, #FF8A65 25%, #FFF3DD 25%, #FFF3DD 75%, #FF8A65 75%);
+    background-size:16px 16px; background-position:0 0, 8px 8px;
+  }
+  .cheek{
+    position:absolute; top:112px; width:32px; height:20px;
+    background:#FF96A8; border-radius:50%; filter:blur(2px);
+    opacity:0; transition:opacity .3s ease;
+  }
+  .cheek-left{ left:24px; } .cheek-right{ right:24px; }
+  .cheek.active{ opacity:.8; }
+  .creature.feel-angry .cheek{ opacity:.5; }
+
+  .eyebrow{
+    position:absolute; top:58px; width:28px; height:6px;
+    background:var(--ink); border-radius:4px; transition:all .25s ease;
+  }
+  .eyebrow-left{ left:50px; transform-origin:right center; transform:rotate(-8deg); }
+  .eyebrow-right{ right:50px; transform-origin:left center; transform:rotate(8deg); }
+  .creature.feel-sad .eyebrow-left{ transform:rotate(18deg) translateY(-2px); }
+  .creature.feel-sad .eyebrow-right{ transform:rotate(-18deg) translateY(-2px); }
+  .creature.feel-angry .eyebrow-left{ transform:rotate(24deg) translateY(6px); }
+  .creature.feel-angry .eyebrow-right{ transform:rotate(-24deg) translateY(6px); }
+  .creature.feel-scared .eyebrow-left{ transform:rotate(-14deg) translateY(-8px); }
+  .creature.feel-scared .eyebrow-right{ transform:rotate(14deg) translateY(-8px); }
+  .creature.feel-surprised .eyebrow-left{ transform:rotate(-16deg) translateY(-9px); }
+  .creature.feel-surprised .eyebrow-right{ transform:rotate(16deg) translateY(-9px); }
+  .creature.feel-sleepy .eyebrow-left{ transform:rotate(-4deg) translateY(4px); }
+  .creature.feel-sleepy .eyebrow-right{ transform:rotate(4deg) translateY(4px); }
+
+  .eye{
+    position:absolute; top:72px; width:44px; height:44px;
+    background:#fff; border-radius:50%;
+    box-shadow:inset 0 -4px 6px rgba(0,0,0,0.06);
+    overflow:hidden; transition:transform .2s ease;
+  }
+  .eye-left{ left:52px; } .eye-right{ right:52px; }
+  .creature.feel-scared .eye,
+  .creature.feel-surprised .eye{ transform:scale(1.15); }
+  .pupil{
+    position:absolute; top:50%; left:50%; width:17px; height:17px; margin:-8.5px 0 0 -8.5px;
+    background:var(--pupil); border-radius:50%; transition:transform .06s linear;
+  }
+  .pupil::after{ content:""; position:absolute; top:2px; left:3px; width:5px; height:5px; background:#fff; border-radius:50%; opacity:.9; }
+  .eyelid{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background:var(--body-2,#4FBE9F); transform:scaleY(0); transform-origin:top; border-radius:50%;
+  }
+  .eyelid.blink{ animation:blinkAnim .22s ease-in-out; }
+  @keyframes blinkAnim{ 0%{transform:scaleY(0);} 50%{transform:scaleY(1);} 100%{transform:scaleY(0);} }
+  .sleepy-lid{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background:var(--body-2,#4FBE9F); transform-origin:top;
+    transform:scaleY(0); border-radius:50%;
+  }
+  .creature.feel-sleepy .sleepy-lid{ transform:scaleY(0.55); }
+
+  .tear{
+    position:absolute; top:112px; left:44px; width:9px; height:13px;
+    background:#5FB6E8; border-radius:50% 50% 50% 0; transform:rotate(45deg);
+    opacity:0;
+  }
+  .creature.feel-sad .tear{ opacity:1; animation:tearFall 1.3s ease-in infinite; }
+  @keyframes tearFall{ 0%{ transform:rotate(45deg) translateY(0); opacity:0;} 20%{opacity:1;} 100%{ transform:rotate(45deg) translateY(26px); opacity:0;} }
+
+  .zzz{
+    position:absolute; top:-6px; right:16px; font-family:'Baloo 2',cursive;
+    font-weight:700; color:#fff; opacity:0; font-size:1.1rem;
+  }
+  .creature.feel-sleepy .zzz{ opacity:.9; animation:zzzFloat 2.4s ease-in-out infinite; }
+  @keyframes zzzFloat{ 0%,100%{ transform:translateY(0); opacity:.6;} 50%{ transform:translateY(-10px); opacity:1;} }
+
+  .mouth{
+    position:absolute; top:142px; left:50%; transform:translateX(-50%);
+    width:32px; height:16px; background:var(--ink);
+    border-bottom-left-radius:50% 100%; border-bottom-right-radius:50% 100%;
+    transition:all .2s ease;
+  }
+  .creature.feel-sad .mouth{
+    width:34px; height:16px;
+    border-top-left-radius:50% 100%; border-top-right-radius:50% 100%;
+    border-bottom-left-radius:0; border-bottom-right-radius:0;
+    transform:translate(-50%, 10px);
+  }
+  .creature.feel-angry .mouth{ width:34px; height:9px; border-radius:6px; transform:translateX(-50%); }
+  .creature.feel-scared .mouth{ width:20px; height:20px; border-radius:50%; }
+  .creature.feel-surprised .mouth{ width:28px; height:28px; border-radius:50%; }
+  .creature.feel-sleepy .mouth{ width:22px; height:12px; border-radius:0 0 50% 50% / 0 0 100% 100%; }
+
+  .bubble{
+    position:absolute; top:-4px; left:50%; transform:translateX(-50%) scale(.85);
+    background:#fff; color:var(--ink); font-family:'Baloo 2', cursive; font-weight:700;
+    font-size:1rem; padding:6px 14px; border-radius:16px; white-space:nowrap;
+    opacity:0; transition:opacity .2s ease, transform .2s ease; pointer-events:none; z-index:5;
+  }
+  .bubble::after{ content:""; position:absolute; bottom:-7px; left:50%; transform:translateX(-50%);
+    border-width:7px 6px 0 6px; border-style:solid; border-color:#fff transparent transparent transparent; }
+  .bubble.show{ opacity:1; transform:translateX(-50%) scale(1); }
+
+  .word-display{
+    font-family:'Baloo 2', cursive;
+    font-size:2rem;
+    color:#FFF6E8;
+    text-shadow:0 3px 0 rgba(0,0,0,0.2);
+    min-height:2.4rem;
+    margin-bottom:10px;
+    z-index:2;
+    text-align:center;
+  }
+
+  .panel{
+    z-index:2;
+    width:100%;
+    max-width:420px;
+  }
+  .panel.colors{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;
+  }
+  .panel.dynamic{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(92px, 1fr));
+    gap:10px;
+  }
+  .caption-row{
+    grid-column:1 / -1;
+    color:#FFE3C9; font-weight:800; font-size:.85rem;
+    margin:4px 0 -2px;
+  }
+
+  .swatch{
+    aspect-ratio:1; border:none; border-radius:16px; cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,0.18);
+    transition:transform .1s ease;
+  }
+  .swatch:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,0.18); }
+
+  .num-btn{
+    aspect-ratio:1; border:none; border-radius:14px; cursor:pointer;
+    background:#FFF6E8; color:var(--ink); font-family:'Baloo 2', cursive;
+    font-size:1.3rem; font-weight:700; box-shadow:0 6px 0 rgba(0,0,0,0.18);
+    transition:transform .1s ease;
+  }
+  .num-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,0.18); }
+  .num-btn.active{ background:var(--star); }
+
+  .card-btn{
+    border:none; border-radius:16px; cursor:pointer; padding:12px 6px;
+    background:#FFF6E8; color:var(--ink); font-family:'Nunito',sans-serif;
+    font-weight:800; font-size:.85rem; box-shadow:0 6px 0 rgba(0,0,0,0.18);
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    transition:transform .1s ease;
+  }
+  .card-btn span.emoji{ font-size:1.5rem; }
+  .card-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,0.18); }
+  .card-btn.active{ background:var(--star); }
+
+  .shape-icon{ width:34px; height:34px; display:block; }
+  .shape-icon.circle{ background:var(--ink); border-radius:50%; }
+  .shape-icon.square{ background:var(--ink); border-radius:6px; }
+  .shape-icon.oval{ background:var(--ink); border-radius:50%; width:44px; height:28px; }
+  .shape-icon.triangle{
+    width:0; height:0; background:transparent;
+    border-left:17px solid transparent; border-right:17px solid transparent;
+    border-bottom:30px solid var(--ink);
+  }
+  .shape-icon.star{
+    background:var(--ink);
+    clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .shape-icon.heart{ position:relative; width:34px; height:28px; background:transparent; }
+  .shape-icon.heart::before, .shape-icon.heart::after{
+    content:""; position:absolute; top:0; width:17px; height:26px;
+    background:var(--ink); border-radius:17px 17px 0 0;
+  }
+  .shape-icon.heart::before{ left:0; transform:rotate(-45deg); transform-origin:right bottom; }
+  .shape-icon.heart::after{ right:0; transform:rotate(45deg); transform-origin:left bottom; }
+
+  .pattern-icon{ width:44px; height:34px; border-radius:8px; }
+  .pattern-icon.striber{ background-image:repeating-linear-gradient(45deg, var(--ink) 0 6px, #fff 6px 12px); }
+  .pattern-icon.prikker{ background-color:#fff; background-image:radial-gradient(var(--ink) 20%, transparent 21%); background-size:10px 10px; }
+  .pattern-icon.pletter{ background-color:#fff; background-image:radial-gradient(var(--ink) 32%, transparent 33%); background-size:20px 20px; }
+  .pattern-icon.tern{
+    background-image:linear-gradient(45deg, var(--ink) 25%, transparent 25%, transparent 75%, var(--ink) 75%),
+                      linear-gradient(45deg, var(--ink) 25%, #fff 25%, #fff 75%, var(--ink) 75%);
+    background-size:12px 12px; background-position:0 0, 6px 6px;
+  }
+
+  .qty-icon{ display:flex; align-items:center; justify-content:center; height:34px; }
+  .qty-circle{ background:var(--ink); border-radius:50%; }
+  .qty-circle.small{ width:16px; height:16px; }
+  .qty-circle.big{ width:34px; height:34px; }
+  .qty-bar{ background:var(--ink); border-radius:4px; }
+  .qty-bar.short{ width:18px; height:10px; }
+  .qty-bar.long{ width:42px; height:10px; }
+  .qty-bar.thick{ width:34px; height:20px; }
+  .qty-bar.thin{ width:34px; height:6px; }
+  .qty-dots{ display:flex; gap:4px; flex-wrap:wrap; justify-content:center; width:44px; }
+  .qty-dots span{ width:8px; height:8px; background:var(--ink); border-radius:50%; }
+
+  .spatial-stage{
+    position:relative; width:150px; height:150px;
+    margin:0 auto 12px;
+  }
+  .spatial-box{
+    position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+    width:70px; height:50px; background:#FFF6E8; border:3px solid var(--ink);
+    border-radius:10px; z-index:1;
+  }
+  .spatial-ball{
+    position:absolute; width:24px; height:24px; border-radius:50%;
+    background:#FF8A65; border:2px solid var(--ink);
+    transition:all .35s ease; opacity:0;
+  }
+  .spatial-ball.show{ opacity:1; }
+
+  .particle{
+    position:fixed; pointer-events:none; font-size:18px; z-index:6;
+    animation:floatUp .9s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{ opacity:1; transform:translate(0,0) scale(.6) rotate(0deg); }
+    100%{ opacity:0; transform:translate(var(--dx), -80px) scale(1.1) rotate(var(--rot)); }
+  }
+
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="hill"></div>
+
+<h1 class="title">Gnist Dragen 🔥</h1>
+
+<div class="module-nav">
+  <button class="nav-arrow" id="prevModBtn" aria-label="Forrige modul">‹</button>
+  <div class="module-label" id="moduleLabel"></div>
+  <button class="nav-arrow" id="nextModBtn" aria-label="Næste modul">›</button>
+</div>
+<p class="subtitle" id="subtitle"></p>
+
+<div class="mode-switch">
+  <button class="mode-btn active" data-mode="sprog"></button>
+  <button class="mode-btn" data-mode="mat"></button>
+  <button class="mode-btn" data-mode="colors">🎨 Farver</button>
+</div>
+
+<div class="creature-wrap">
+  <div class="creature feel-glad" id="creature" style="--body-1:#FF8A65; --body-2:#E8623B;">
+    <div class="bubble" id="bubble"></div>
+    <div class="wing wing-left"></div>
+    <div class="wing wing-right"></div>
+    <div class="tail"></div>
+    <div class="horn"><div class="star-tip"></div></div>
+    <div class="ear ear-left"></div>
+    <div class="ear ear-right"></div>
+    <div class="body">
+      <div class="belly" id="belly"></div>
+      <div class="cheek cheek-left"></div>
+      <div class="cheek cheek-right"></div>
+      <div class="eyebrow eyebrow-left"></div>
+      <div class="eyebrow eyebrow-right"></div>
+      <div class="eye eye-left" id="eyeLeft">
+        <div class="pupil" id="pupilLeft"></div>
+        <div class="sleepy-lid"></div>
+        <div class="eyelid" id="eyelidLeft"></div>
+      </div>
+      <div class="eye eye-right" id="eyeRight">
+        <div class="pupil" id="pupilRight"></div>
+        <div class="sleepy-lid"></div>
+        <div class="eyelid" id="eyelidRight"></div>
+      </div>
+      <div class="tear"></div>
+      <div class="mouth" id="mouth"></div>
+    </div>
+    <div class="zzz">Zzz</div>
+  </div>
+</div>
+
+<div class="word-display" id="wordDisplay"></div>
+
+<div class="panel dynamic" id="panel-sprog"></div>
+<div class="panel dynamic" id="panel-mat" hidden></div>
+<div class="panel colors" id="panel-colors" hidden></div>
+
+<script>
+  const creature = document.getElementById('creature');
+  const pupilLeft = document.getElementById('pupilLeft');
+  const pupilRight = document.getElementById('pupilRight');
+  const eyeLeft = document.getElementById('eyeLeft');
+  const eyeRight = document.getElementById('eyeRight');
+  const eyelidLeft = document.getElementById('eyelidLeft');
+  const eyelidRight = document.getElementById('eyelidRight');
+  const cheekLeft = document.querySelector('.cheek-left');
+  const cheekRight = document.querySelector('.cheek-right');
+  const belly = document.getElementById('belly');
+  const bubble = document.getElementById('bubble');
+  const wordDisplay = document.getElementById('wordDisplay');
+  const subtitle = document.getElementById('subtitle');
+  const moduleLabel = document.getElementById('moduleLabel');
+
+  /* ---------------- Data ---------------- */
+  const INTERAKTIONER = ['Forstå','Snakke','Spørge','Svare','Lytte'];
+
+  const CURRICULUM = [
+    {id:1, forlob:1, sprog:{cat:'interaktioner', words:INTERAKTIONER}, mat:{cat:'rumlige', words:['Ude','Inde','Oppe','Nede']}},
+    {id:2, forlob:1, sprog:{cat:'følelser', words:['Glad','Ked af det','Sur','Bange']}, mat:{cat:'former', words:['Rund','Firkant','Trekant']}},
+    {id:3, forlob:1, sprog:{cat:'tid', words:['Morgen','Aften','Dag','Nat']}, mat:{cat:'rumlige', words:['Ude','Inde','Foran','Bagved']}},
+    {id:4, forlob:1, sprog:{cat:'tankeprocesser', words:['Ønske','Genkende','Huske','Glemme']}, mat:{cat:'former', words:['Firkant','Stjerne','Hjerte']}},
+
+    {id:5, forlob:2, sprog:{cat:'interaktioner', words:INTERAKTIONER}, mat:{cat:'størrelser', words:['Lille','Stor','Kort','Lang'], numbers:[1,2,3]}},
+    {id:6, forlob:2, sprog:{cat:'følelser', words:['Sur','Bange','Overrasket','Forskrækket']}, mat:{cat:'mønstre', words:['Striber','Prikker','Pletter','Tern']}},
+    {id:7, forlob:2, sprog:{cat:'tid', words:['Formiddag','Eftermiddag','Dag','Nat']}, mat:{cat:'størrelser', words:['Lille','Stor','Tyk','Tynd'], numbers:[1,2,3,4,5]}},
+    {id:8, forlob:2, sprog:{cat:'tankeprocesser', words:['Ønske','Føle','Huske','Glemme']}, mat:{cat:'mønstre', words:['Striber','Prikker','Pletter','Tern']}},
+
+    {id:9, forlob:3, sprog:{cat:'interaktioner', words:INTERAKTIONER}, mat:{cat:'former', words:['Rund','Trekant','Hjerte']}},
+    {id:10, forlob:3, sprog:{cat:'følelser', words:['Glad','Ked af det','Frisk','Træt']}, mat:{cat:'mønstre', words:['Striber','Prikker','Pletter','Tern']}},
+    {id:11, forlob:3, sprog:{cat:'tid', words:['Morgen','Aften','Før','Efter']}, mat:{cat:'former', words:['Hjerte','Trekant','Stjerne']}},
+    {id:12, forlob:3, sprog:{cat:'tankeprocesser', words:['Huske','Glemme','Genkende','Føle']}, mat:{cat:'mønstre', words:['Striber','Prikker','Pletter','Tern']}},
+
+    {id:13, forlob:4, sprog:{cat:'interaktioner', words:INTERAKTIONER}, mat:{cat:'rumlige', words:['Oppe','Nede','På','I']}},
+    {id:14, forlob:4, sprog:{cat:'følelser', words:['Frisk','Træt','Overrasket','Forskrækket']}, mat:{cat:'størrelser', words:['Tyk','Tynd','Mange','Få'], numbers:[1,2,3,4,5]}},
+    {id:15, forlob:4, sprog:{cat:'tid', words:['Formiddag','Eftermiddag','Før','Efter']}, mat:{cat:'rumlige', words:['På','I','Over','Under']}},
+    {id:16, forlob:4, sprog:{cat:'tankeprocesser', words:['Føle','Genkende','Huske','Ønske']}, mat:{cat:'størrelser', words:['Tyk','Tynd','Mange','Få'], numbers:[1,2,3,4,5]}},
+
+    {id:17, forlob:5, sprog:{cat:'interaktioner', words:INTERAKTIONER}, mat:{cat:'rumlige', words:['Over','Under','Foran','Bagved']}},
+    {id:18, forlob:5, sprog:{cat:'følelser', words:['Sur','Glad','Frisk','Træt']}, mat:{cat:'størrelser', words:['Mange','Få','Kort','Lang'], numbers:[1,2,3,4,5]}},
+    {id:19, forlob:5, sprog:{cat:'tid', words:['Dag','Aften','Formiddag','Eftermiddag']}, mat:{cat:'former', words:['Rund','Stjerne','Firkant']}},
+    {id:20, forlob:5, sprog:{cat:'tankeprocesser', words:['Genkende','Føle','Glemme','Ønske']}, mat:{cat:'mønstre', words:['Striber','Prikker','Pletter','Tern']}},
+  ];
+
+  const CATEGORY_META = {
+    interaktioner:{label:'Ord', emoji:'🗣️'},
+    følelser:{label:'Følelser', emoji:'😊'},
+    tid:{label:'Tid', emoji:'🕐'},
+    tankeprocesser:{label:'Tanker', emoji:'🧠'},
+    rumlige:{label:'Hvor?', emoji:'📍'},
+    former:{label:'Former', emoji:'🔷'},
+    størrelser:{label:'Størrelse & tal', emoji:'📏'},
+    mønstre:{label:'Mønstre', emoji:'🔳'},
+  };
+
+  const INTERACTION_ICONS = {Forstå:'🤔', Snakke:'💬', Spørge:'❓', Svare:'✅', Lytte:'👂'};
+  const TIME_ICONS = {Morgen:'🌅', Aften:'🌇', Dag:'☀️', Nat:'🌙', Formiddag:'🌤️', Eftermiddag:'🌥️', Før:'⬅️', Efter:'➡️'};
+  const THINKING_ICONS = {Ønske:'🌠', Genkende:'🔍', Huske:'🧠', Glemme:'💨', Føle:'❤️'};
+
+  const FEELING_META = {
+    'Glad':{face:'glad', emoji:'😊'},
+    'Ked af det':{face:'sad', emoji:'😢'},
+    'Sur':{face:'angry', emoji:'😠'},
+    'Bange':{face:'scared', emoji:'😱'},
+    'Overrasket':{face:'surprised', emoji:'😮'},
+    'Forskrækket':{face:'surprised', emoji:'😲'},
+    'Frisk':{face:'glad', emoji:'😃'},
+    'Træt':{face:'sleepy', emoji:'😴'},
+  };
+
+  const SHAPE_META = {
+    'Rund':'circle', 'Firkant':'square', 'Trekant':'triangle', 'Stjerne':'star', 'Hjerte':'heart', 'Oval':'oval'
+  };
+
+  const NUMBERS = ['En','To','Tre','Fire','Fem','Seks','Syv','Otte','Ni','Ti'];
+
+  const COLORS = [
+    {name:'Rød',    c1:'#FF6B6B', c2:'#E14B4B'},
+    {name:'Orange', c1:'#FFA94D', c2:'#E6862B'},
+    {name:'Gul',    c1:'#FFD93D', c2:'#E0B400'},
+    {name:'Grøn',   c1:'#6BCB77', c2:'#3FA34D'},
+    {name:'Blå',    c1:'#4D96FF', c2:'#2C6FDB'},
+    {name:'Lilla',  c1:'#B18CFE', c2:'#8C5CE0'},
+    {name:'Pink',   c1:'#FF8FC7', c2:'#E85CA8'},
+    {name:'Turkis', c1:'#4DD9C7', c2:'#2AA79A'},
+  ];
+
+  const SPATIAL_META = {
+    'Ude':{mechanic:'contain', pos:'outside'},
+    'Inde':{mechanic:'contain', pos:'inside'},
+    'På':{mechanic:'contain', pos:'ontop'},
+    'I':{mechanic:'contain', pos:'inside'},
+    'Oppe':{mechanic:'vertical', pos:'above'},
+    'Nede':{mechanic:'vertical', pos:'below'},
+    'Over':{mechanic:'vertical', pos:'above'},
+    'Under':{mechanic:'vertical', pos:'below'},
+    'Foran':{mechanic:'depth', pos:'front'},
+    'Bagved':{mechanic:'depth', pos:'back'},
+  };
+  const SPATIAL_POS = {
+    outside:{left:'12%', bottom:'46px', z:2},
+    inside:{left:'50%', bottom:'46px', z:2, center:true},
+    ontop:{left:'50%', bottom:'78px', z:2, center:true},
+    above:{left:'50%', bottom:'112px', z:2, center:true},
+    below:{left:'50%', bottom:'2px', z:2, center:true},
+    front:{left:'50%', bottom:'46px', z:3, center:true},
+    back:{left:'62%', bottom:'46px', z:0, center:true},
+  };
+
+  /* ---------------- Tale & effekter ---------------- */
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'da-DK'; u.rate = 0.85; u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }
+  function showBubble(text){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(showBubble._t);
+    showBubble._t = setTimeout(() => bubble.classList.remove('show'), 1400);
+  }
+  function reactBounce(){
+    creature.classList.add('squish');
+    setTimeout(() => creature.classList.remove('squish'), 180);
+    cheekLeft.classList.add('active'); cheekRight.classList.add('active');
+    setTimeout(() => { cheekLeft.classList.remove('active'); cheekRight.classList.remove('active'); }, 700);
+  }
+  function spawnParticles(x, y, glyphs, count){
+    for(let i=0;i<count;i++){
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+        const dx = (Math.random()-0.5) * 120;
+        const rot = (Math.random()-0.5) * 100;
+        p.style.setProperty('--dx', dx+'px');
+        p.style.setProperty('--rot', rot+'deg');
+        p.style.left = (x + (Math.random()-0.5)*30) + 'px';
+        p.style.top = y + 'px';
+        document.body.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
+      }, i * 130);
+    }
+  }
+  function pickWord(word, extra){
+    reactBounce();
+    wordDisplay.textContent = word;
+    showBubble(word);
+    speak(word);
+    if(extra) extra();
+  }
+
+  /* ---------------- Øjne & blink ---------------- */
+  function movePupils(clientX, clientY){
+    [[eyeLeft, pupilLeft],[eyeRight, pupilRight]].forEach(([eye, pupil]) => {
+      const rect = eye.getBoundingClientRect();
+      const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+      const dx = clientX - cx, dy = clientY - cy;
+      const dist = Math.min(6, Math.hypot(dx,dy)/8);
+      const angle = Math.atan2(dy,dx);
+      pupil.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`;
+    });
+  }
+  window.addEventListener('mousemove', e => movePupils(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e => { if(e.touches[0]) movePupils(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+
+  function blink(){
+    if(!creature.classList.contains('feel-sleepy')){
+      eyelidLeft.classList.add('blink'); eyelidRight.classList.add('blink');
+      setTimeout(() => { eyelidLeft.classList.remove('blink'); eyelidRight.classList.remove('blink'); }, 220);
+    }
+    setTimeout(blink, 2600 + Math.random()*3200);
+  }
+  setTimeout(blink, 1500);
+
+  /* ---------------- Farver panel (statisk bonus) ---------------- */
+  const panelColors = document.getElementById('panel-colors');
+  COLORS.forEach(col => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch';
+    btn.style.background = `linear-gradient(160deg, ${col.c1}, ${col.c2})`;
+    btn.setAttribute('aria-label', col.name);
+    btn.addEventListener('click', () => {
+      creature.style.setProperty('--body-1', col.c1);
+      creature.style.setProperty('--body-2', col.c2);
+      pickWord(col.name);
+    });
+    panelColors.appendChild(btn);
+  });
+
+  /* ---------------- Dynamiske paneler pr. modul ---------------- */
+  const panelSprog = document.getElementById('panel-sprog');
+  const panelMat = document.getElementById('panel-mat');
+
+  function clearFeelState(){
+    ['glad','sad','angry','scared','surprised','sleepy'].forEach(f => creature.classList.remove('feel-'+f));
+  }
+
+  function makeCardBtn(label, iconHTML, onClick){
+    const btn = document.createElement('button');
+    btn.className = 'card-btn';
+    btn.innerHTML = iconHTML + `<span>${label}</span>`;
+    btn.addEventListener('click', () => {
+      panelActiveGroup(btn);
+      pickWord(label, onClick);
+    });
+    return btn;
+  }
+  function panelActiveGroup(btn){
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.active').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function renderIconWords(container, words, iconMap){
+    words.forEach(w => {
+      const icon = `<span class="emoji">${iconMap[w] || '⭐'}</span>`;
+      container.appendChild(makeCardBtn(w, icon));
+    });
+  }
+
+  function renderFeelings(container, words){
+    words.forEach(w => {
+      const meta = FEELING_META[w] || {face:'glad', emoji:'😊'};
+      const icon = `<span class="emoji">${meta.emoji}</span>`;
+      const btn = makeCardBtn(w, icon, () => {
+        clearFeelState();
+        creature.classList.add('feel-' + meta.face);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderShapes(container, words){
+    words.forEach(w => {
+      const key = SHAPE_META[w] || 'circle';
+      const icon = `<span class="shape-icon ${key}"></span>`;
+      container.appendChild(makeCardBtn(w, icon));
+    });
+  }
+
+  function renderPatterns(container, words){
+    words.forEach(w => {
+      const key = w.toLowerCase();
+      const icon = `<span class="pattern-icon ${key}"></span>`;
+      const btn = makeCardBtn(w, icon, () => {
+        belly.className = 'belly pattern-' + key;
+        clearTimeout(renderPatterns._t);
+        renderPatterns._t = setTimeout(() => { belly.className = 'belly'; }, 1800);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function qtyIconHTML(word){
+    switch(word){
+      case 'Lille': return '<span class="qty-icon"><span class="qty-circle small"></span></span>';
+      case 'Stor': return '<span class="qty-icon"><span class="qty-circle big"></span></span>';
+      case 'Kort': return '<span class="qty-icon"><span class="qty-bar short"></span></span>';
+      case 'Lang': return '<span class="qty-icon"><span class="qty-bar long"></span></span>';
+      case 'Tyk': return '<span class="qty-icon"><span class="qty-bar thick"></span></span>';
+      case 'Tynd': return '<span class="qty-icon"><span class="qty-bar thin"></span></span>';
+      case 'Mange': return '<span class="qty-icon"><span class="qty-dots">'+ '<span></span>'.repeat(6) +'</span></span>';
+      case 'Få': return '<span class="qty-icon"><span class="qty-dots">'+ '<span></span>'.repeat(2) +'</span></span>';
+      default: return '<span class="qty-icon"></span>';
+    }
+  }
+
+  function renderQuantity(container, words, numbers){
+    words.forEach(w => {
+      container.appendChild(makeCardBtn(w, qtyIconHTML(w)));
+    });
+    if(numbers && numbers.length){
+      const cap = document.createElement('div');
+      cap.className = 'caption-row';
+      cap.textContent = 'Tal:';
+      container.appendChild(cap);
+      numbers.forEach(n => {
+        const word = NUMBERS[n-1];
+        const btn = document.createElement('button');
+        btn.className = 'num-btn';
+        btn.textContent = n;
+        btn.addEventListener('click', () => {
+          panelActiveGroup(btn);
+          reactBounce(); wordDisplay.textContent = n; showBubble(word); speak(word);
+          const rect = creature.getBoundingClientRect();
+          spawnParticles(rect.left + rect.width/2, rect.top + 40, ['⭐','✨'], n);
+        });
+        container.appendChild(btn);
+      });
+    }
+  }
+
+  function renderSpatial(container, words){
+    const wrap = document.createElement('div');
+    wrap.style.gridColumn = '1 / -1';
+    const stage = document.createElement('div');
+    stage.className = 'spatial-stage';
+    stage.innerHTML = '<div class="spatial-box"></div><div class="spatial-ball" id="spatialBall"></div>';
+    wrap.appendChild(stage);
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(80px, 1fr))';
+    grid.style.gap = '10px';
+    words.forEach(w => {
+      const meta = SPATIAL_META[w] || {pos:'outside'};
+      const btn = makeCardBtn(w, '', () => {
+        const ball = document.getElementById('spatialBall');
+        const pos = SPATIAL_POS[meta.pos];
+        ball.style.left = pos.left;
+        ball.style.bottom = pos.bottom;
+        ball.style.zIndex = pos.z;
+        ball.style.transform = pos.center ? 'translateX(-50%)' : 'none';
+        ball.classList.add('show');
+      });
+      btn.querySelector('span:last-child') || null;
+      grid.appendChild(btn);
+    });
+    wrap.appendChild(grid);
+    container.appendChild(wrap);
+  }
+
+  function renderCategoryPanel(container, cat, words, numbers){
+    container.innerHTML = '';
+    switch(cat){
+      case 'interaktioner': renderIconWords(container, words, INTERACTION_ICONS); break;
+      case 'tid': renderIconWords(container, words, TIME_ICONS); break;
+      case 'tankeprocesser': renderIconWords(container, words, THINKING_ICONS); break;
+      case 'følelser': renderFeelings(container, words); break;
+      case 'former': renderShapes(container, words); break;
+      case 'mønstre': renderPatterns(container, words); break;
+      case 'størrelser': renderQuantity(container, words, numbers); break;
+      case 'rumlige': renderSpatial(container, words); break;
+    }
+  }
+
+  /* ---------------- Modul-styring ---------------- */
+  let currentIndex = 0;
+  let currentTab = 'sprog';
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  const panels = { sprog: panelSprog, mat: panelMat, colors: panelColors };
+
+  function setTab(tab){
+    currentTab = tab;
+    modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === tab));
+    Object.entries(panels).forEach(([key, el]) => { el.hidden = key !== tab; });
+    wordDisplay.textContent = '';
+    belly.className = 'belly';
+  }
+
+  function renderModule(){
+    const m = CURRICULUM[currentIndex];
+    moduleLabel.textContent = `Forløb ${m.forlob} · Modul ${m.id} af 20`;
+    document.getElementById('prevModBtn').disabled = currentIndex === 0;
+    document.getElementById('nextModBtn').disabled = currentIndex === CURRICULUM.length - 1;
+
+    const sprogMeta = CATEGORY_META[m.sprog.cat];
+    const matMeta = CATEGORY_META[m.mat.cat];
+    modeBtns[0].textContent = `${sprogMeta.emoji} ${sprogMeta.label}`;
+    modeBtns[1].textContent = `${matMeta.emoji} ${matMeta.label}`;
+
+    renderCategoryPanel(panelSprog, m.sprog.cat, m.sprog.words);
+    renderCategoryPanel(panelMat, m.mat.cat, m.mat.words, m.mat.numbers);
+
+    subtitle.textContent = 'Vælg en boks, og lyt til Gnist!';
+    clearFeelState();
+    creature.classList.add('feel-glad');
+    setTab('sprog');
+  }
+
+  document.getElementById('prevModBtn').addEventListener('click', () => {
+    if(currentIndex > 0){ currentIndex--; renderModule(); }
+  });
+  document.getElementById('nextModBtn').addEventListener('click', () => {
+    if(currentIndex < CURRICULUM.length - 1){ currentIndex++; renderModule(); }
+  });
+  modeBtns.forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset.mode)));
+
+  renderModule();
+</script>
+</body>
+</html>
